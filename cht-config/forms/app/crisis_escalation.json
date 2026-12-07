@@ -1,0 +1,113 @@
+{
+  "type": "object",
+  "title": "Crisis Escalation & Referral",
+  "properties": {
+    "detection_timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Crisis Detection Timestamp",
+      "description": "When the crisis was initially detected (PHQ-9 Q9 positive)"
+    },
+    "escalation_timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Escalation Action Timestamp",
+      "description": "When escalation action was initiated"
+    },
+    "escalation_response_time_seconds": {
+      "type": "integer",
+      "title": "Response Time (seconds)",
+      "description": "Time from detection to escalation action"
+    },
+    "crisis_risk_assessment": {
+      "type": "object",
+      "title": "Crisis Risk Assessment",
+      "properties": {
+        "suicidal_intent": {"type": "boolean"},
+        "self_harm_plan": {"type": "boolean"},
+        "access_to_means": {"type": "boolean"},
+        "psychotic_features": {"type": "boolean"},
+        "acute_intoxication": {"type": "boolean"},
+        "recent_loss_event": {"type": "boolean"}
+      }
+    },
+    "escalation_action_taken": {
+      "type": "string",
+      "enum": ["voice_callback", "sms_alert", "facility_referral", "emergency_contact", "police_notification"],
+      "title": "Primary Escalation Action",
+      "description": "What action was taken in response to crisis"
+    },
+    "voice_callback_initiated": {
+      "type": "boolean",
+      "title": "Voice Callback to Patient",
+      "description": "Outbound voice call placed to patient within 5 minutes"
+    },
+    "supervisor_alert_sent": {
+      "type": "boolean",
+      "title": "Supervisor Auto-Alert Sent",
+      "description": "Automatic alert sent to district supervisor within 2 minutes"
+    },
+    "facility_referral": {
+      "type": "object",
+      "title": "Facility Referral Details",
+      "properties": {
+        "referred_from_org_unit": {"type": "string"},
+        "referred_to_facility": {"type": "string"},
+        "referred_to_level": {
+          "type": "string",
+          "enum": ["phc_clinic", "psychiatric_hub", "tertiary_hospital", "emergency_services"],
+          "title": "Referral Level"
+        },
+        "referral_reference_no": {"type": "string"},
+        "referral_status": {
+          "type": "string",
+          "enum": ["pending", "accepted", "in_transit", "completed", "rejected"],
+          "title": "Referral Status"
+        }
+      }
+    },
+    "emergency_contact": {
+      "type": "object",
+      "title": "Emergency Contact Information",
+      "properties": {
+        "primary_contact_name": {"type": "string"},
+        "primary_contact_phone": {"type": "string"},
+        "contact_relationship": {"type": "string"},
+        "contact_notified": {"type": "boolean"},
+        "contact_notified_timestamp": {"type": "string", "format": "date-time"}
+      }
+    },
+    "follow_up": {
+      "type": "object",
+      "title": "Follow-up Actions",
+      "properties": {
+        "followup_date": {"type": "string", "format": "date"},
+        "followup_location": {"type": "string"},
+        "followup_provider": {"type": "string"},
+        "safety_plan_created": {"type": "boolean"},
+        "discharge_summary": {"type": "string"}
+      }
+    },
+    "privacy_handling": {
+      "type": "object",
+      "title": "Privacy & Security Considerations",
+      "properties": {
+        "shared_phone_flag": {"type": "boolean", "description": "Patient shares phone - SMS content restricted"},
+        "caller_id_spoofing_safe": {"type": "boolean", "description": "Callback will not reveal diagnosis"},
+        "data_minimization": {"type": "boolean", "description": "PII stripped from outbound messages"}
+      }
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["safe_at_home", "admitted_inpatient", "transferred", "absconded", "deceased"],
+      "title": "Crisis Outcome",
+      "description": "Resolution status of crisis episode"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Clinical Notes",
+      "description": "Free-text clinical assessment and decision rationale"
+    }
+  },
+  "required": ["detection_timestamp", "escalation_action_taken", "escalation_response_time_seconds"]
+}

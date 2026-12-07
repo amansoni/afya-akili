@@ -1,0 +1,188 @@
+version: '3.9'
+
+services:
+  # Data Stores
+  couchdb:
+    image: couchdb:3.3
+    container_name: afya-akili-couchdb
+    environment:
+      COUCHDB_USER: ${COUCHDB_USER:-admin}
+      COUCHDB_PASSWORD: ${COUCHDB_PASSWORD:-password}
+      COUCHDB_SECRET: ${COUCHDB_SECRET:-test-secret}
+    ports:
+      - "5984:5984"
+    volumes:
+      - couchdb_data:/opt/couchdb/data
+      - ./infra/couchdb/local.ini:/opt/couchdb/etc/local.d/local.ini:ro
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://admin:password@localhost:5984/_up']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - afya-network
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: afya-akili-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-afya}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-afya_secure_password}
+      POSTGRES_DB: ${POSTGRES_DB:-afya_fhir}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-afya}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - afya-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: afya-akili-redis
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-redis_secure_password}
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', '--raw', 'incr', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - afya-network
+
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: afya-akili-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - afya-network
+
+  keycloak:
+    image: keycloak/keycloak:23.0
+    container_name: afya-akili-keycloak
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin_password}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: ${POSTGRES_USER:-afya}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD:-afya_secure_password}
+      KC_HTTP_PORT: 8080
+      KC_PROXY: edge
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command:
+      - 'start-dev'
+    networks:
+      - afya-network
+
+  # AfyaAkili Services
+  ussd-gateway:
+    build:
+      context: ./services/ussd-gateway
+      dockerfile: Dockerfile
+    container_name: afya-akili-ussd-gateway
+    environment:
+      REDIS_URL: redis://:${REDIS_PASSWORD:-redis_secure_password}@redis:6379/0
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672/
+      COUCHDB_URL: http://${COUCHDB_USER:-admin}:${COUCHDB_PASSWORD:-password}@couchdb:5984
+      MNO_API_KEY: ${MNO_API_KEY:-test-key-safaricom}
+      MNO_API_SECRET: ${MNO_API_SECRET:-test-secret-safaricom}
+      ARGON2_SALT: ${ARGON2_SALT:-afya_akili_salt_v1}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "8001:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      couchdb:
+        condition: service_healthy
+    volumes:
+      - ./services/ussd-gateway:/app
+    networks:
+      - afya-network
+
+  clinical-bridge:
+    build:
+      context: ./services/clinical-bridge
+      dockerfile: Dockerfile
+    container_name: afya-akili-clinical-bridge
+    environment:
+      NODE_ENV: development
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672/
+      COUCHDB_URL: http://${COUCHDB_USER:-admin}:${COUCHDB_PASSWORD:-password}@couchdb:5984
+      COUCHDB_USER: ${COUCHDB_USER:-admin}
+      COUCHDB_PASSWORD: ${COUCHDB_PASSWORD:-password}
+      CRISIS_CALLBACK_API: ${CRISIS_CALLBACK_API:-https://api.mno.example.com/voice/callback}
+      SUPERVISOR_ALERT_EMAIL: ${SUPERVISOR_ALERT_EMAIL:-supervisor@health.example.com}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      couchdb:
+        condition: service_healthy
+    volumes:
+      - ./services/clinical-bridge:/app
+      - /app/node_modules
+    networks:
+      - afya-network
+
+  dhis2-adapter:
+    build:
+      context: ./services/dhis2-adapter
+      dockerfile: Dockerfile
+    container_name: afya-akili-dhis2-adapter
+    environment:
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672/
+      COUCHDB_URL: http://${COUCHDB_USER:-admin}:${COUCHDB_PASSWORD:-password}@couchdb:5984
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-afya}:${POSTGRES_PASSWORD:-afya_secure_password}@postgres:5432/afya_fhir
+      DHIS2_URL: ${DHIS2_URL:-https://dhis2.moh.example.com}
+      DHIS2_USERNAME: ${DHIS2_USERNAME:-admin}
+      DHIS2_PASSWORD: ${DHIS2_PASSWORD:-dhis2_password}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      couchdb:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./services/dhis2-adapter:/app
+    networks:
+      - afya-network
+
+networks:
+  afya-network:
+    driver: bridge
+
+volumes:
+  couchdb_data:
+  postgres_data:
+  redis_data:
+  rabbitmq_data:

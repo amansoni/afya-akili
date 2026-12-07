@@ -1,0 +1,150 @@
+{
+  "app_title": "AfyaAkili Community Mental Health Platform",
+  "clinic_display_name": "clinic",
+  "district_hospital_display_name": "district_hospital",
+  "facility_display_name": "facility",
+  "health_center_display_name": "health_center",
+  "place_display_name": "place",
+  "public_place_display_name": "public_place",
+  "primary_care_clinic_display_name": "primary_care_clinic",
+  "secondary_care_clinic_display_name": "secondary_care_clinic",
+  "tertiary_care_clinic_display_name": "tertiary_care_clinic",
+  "supervision_place_display_name": "supervision_place",
+  "translation_outgoing_messages_key": "outgoing_sms_messages",
+  "translation_outgoing_phone_key": "outgoing_phone_calls",
+  "locale": "en",
+  "country_code": "KE",
+  "forms_only_mode": false,
+  "permissions": {
+    "can_view_analytics": ["national_manager", "district_manager", "psychiatric_hub_manager"],
+    "can_edit_contacts": ["chw", "phc_staff", "psychiatric_hub_staff"],
+    "can_delete_contacts": ["phc_staff", "psychiatric_hub_staff"],
+    "can_create_people": ["chw", "phc_staff"],
+    "can_create_places": ["phc_staff", "psychiatric_hub_staff"],
+    "can_access_exotel": false,
+    "can_access_mirth": false,
+    "can_access_rapidpro": false,
+    "can_export_messages": false,
+    "can_export_contacts": ["national_manager", "district_manager"],
+    "can_delete_messages": false,
+    "can_delete_reports": false,
+    "can_access_gateway_api": ["clinical_bridge", "ussd_gateway"]
+  },
+  "contact_summary_fields": "",
+  "schedule_morning_hours": 9,
+  "schedule_evening_hours": 17,
+  "default_country_code": "+254",
+  "uhc_mode": false,
+  "compact_headers": false,
+  "show_message_action": true,
+  "phone_validation": "\\+?254[0-9]{9}",
+  "registrations": [
+    {
+      "form": "mhgap_screening",
+      "events": [
+        {
+          "on": "add",
+          "destinationBreadcrumb": "clinic",
+          "resolveUsingSource": "contact",
+          "silent": false
+        }
+      ]
+    }
+  ],
+  "facility_hierarchy": {
+    "levels": [
+      {
+        "name": "District",
+        "type": "district"
+      },
+      {
+        "name": "Psychiatric Hub",
+        "type": "psychiatric_hub"
+      },
+      {
+        "name": "PHC Clinic",
+        "type": "phc_clinic"
+      },
+      {
+        "name": "CHW Area",
+        "type": "chw_area"
+      },
+      {
+        "name": "Household",
+        "type": "household"
+      },
+      {
+        "name": "Person",
+        "type": "person"
+      }
+    ],
+    "can_have_children": {
+      "district": ["psychiatric_hub"],
+      "psychiatric_hub": ["phc_clinic"],
+      "phc_clinic": ["chw_area"],
+      "chw_area": ["household"],
+      "household": ["person"],
+      "person": []
+    }
+  },
+  "contact_types": [
+    {
+      "id": "district",
+      "name_key": "contact_type.district",
+      "group": "place"
+    },
+    {
+      "id": "psychiatric_hub",
+      "name_key": "contact_type.psychiatric_hub",
+      "group": "place",
+      "parents": ["district"]
+    },
+    {
+      "id": "phc_clinic",
+      "name_key": "contact_type.phc_clinic",
+      "group": "place",
+      "parents": ["psychiatric_hub"]
+    },
+    {
+      "id": "chw_area",
+      "name_key": "contact_type.chw_area",
+      "group": "place",
+      "parents": ["phc_clinic"]
+    },
+    {
+      "id": "household",
+      "name_key": "contact_type.household",
+      "group": "place",
+      "parents": ["chw_area"]
+    },
+    {
+      "id": "person",
+      "name_key": "contact_type.person",
+      "group": "person",
+      "parents": ["household"],
+      "person": true
+    }
+  ],
+  "user_types": [
+    {
+      "id": "national_manager",
+      "name": "National Manager",
+      "role": "national_manager"
+    },
+    {
+      "id": "district_manager",
+      "name": "District Manager",
+      "role": "district_manager"
+    },
+    {
+      "id": "phc_staff",
+      "name": "PHC Staff",
+      "role": "health_worker"
+    },
+    {
+      "id": "chw",
+      "name": "Community Health Worker",
+      "role": "health_worker"
+    }
+  ]
+}

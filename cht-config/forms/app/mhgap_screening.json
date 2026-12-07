@@ -1,0 +1,104 @@
+{
+  "type": "object",
+  "title": "mhGAP Mental Health Screening",
+  "properties": {
+    "phq2_question1": {
+      "type": "integer",
+      "title": "Little interest or pleasure in doing things",
+      "description": "Over the last 2 weeks, how often have you had little interest or pleasure in doing things?",
+      "enum": [0, 1, 2, 3],
+      "default": 0,
+      "required": true
+    },
+    "phq2_question2": {
+      "type": "integer",
+      "title": "Feeling down, depressed, or hopeless",
+      "description": "Over the last 2 weeks, how often have you felt down, depressed, or hopeless?",
+      "enum": [0, 1, 2, 3],
+      "default": 0,
+      "required": true
+    },
+    "phq2_total": {
+      "type": "integer",
+      "title": "PHQ-2 Total Score",
+      "description": "Sum of PHQ-2 responses (0-6)"
+    },
+    "phq2_positive_screen": {
+      "type": "boolean",
+      "title": "PHQ-2 Positive Screen",
+      "description": "Score ≥3 triggers extended PHQ-9"
+    },
+    "phq9_responses": {
+      "type": "object",
+      "title": "PHQ-9 Extended Assessment",
+      "description": "9-item depression severity scale (shown if PHQ-2 positive)",
+      "properties": {
+        "q1": {"type": "integer", "enum": [0, 1, 2, 3]},
+        "q2": {"type": "integer", "enum": [0, 1, 2, 3]},
+        "q3": {"type": "integer", "enum": [0, 1, 2, 3]},
+        "q4": {"type": "integer", "enum": [0, 1, 2, 3]},
+        "q5": {"type": "integer", "enum": [0, 1, 2, 3]},
+        "q6": {"type": "integer", "enum": [0, 1, 2, 3]},
+        "q7": {"type": "integer", "enum": [0, 1, 2, 3]},
+        "q8": {"type": "integer", "enum": [0, 1, 2, 3]},
+        "q9_suicidal_ideation": {
+          "type": "integer",
+          "title": "Q9: Thoughts of self-harm or suicide",
+          "enum": [0, 1, 2, 3],
+          "description": "Critical item for crisis detection"
+        }
+      }
+    },
+    "phq9_total": {
+      "type": "integer",
+      "title": "PHQ-9 Total Score",
+      "description": "0-27 scale (10+ = moderate/severe depression)"
+    },
+    "gad7_responses": {
+      "type": "object",
+      "title": "GAD-7 Anxiety Assessment",
+      "description": "7-item anxiety severity scale (parallel to PHQ-9)",
+      "properties": {
+        "q1": {"type": "integer", "enum": [0, 1, 2, 3]},
+        "q2": {"type": "integer", "enum": [0, 1, 2, 3]},
+        "q3": {"type": "integer", "enum": [0, 1, 2, 3]},
+        "q4": {"type": "integer", "enum": [0, 1, 2, 3]},
+        "q5": {"type": "integer", "enum": [0, 1, 2, 3]},
+        "q6": {"type": "integer", "enum": [0, 1, 2, 3]},
+        "q7": {"type": "integer", "enum": [0, 1, 2, 3]}
+      }
+    },
+    "gad7_total": {
+      "type": "integer",
+      "title": "GAD-7 Total Score",
+      "description": "0-21 scale (10+ = moderate/severe anxiety)"
+    },
+    "triage_tier": {
+      "type": "integer",
+      "title": "Clinical Triage Tier",
+      "enum": [1, 2, 3],
+      "description": "1=Low Risk, 2=Moderate, 3=High/Crisis (requires escalation)"
+    },
+    "item9_suicidal_ideation": {
+      "type": "boolean",
+      "title": "Item 9 Self-Harm Risk",
+      "description": "Positive PHQ-9 Q9 response (critical for crisis detection)"
+    },
+    "shared_phone": {
+      "type": "boolean",
+      "title": "Shared Phone Flag",
+      "description": "Patient shares phone with others (affects SMS privacy)"
+    },
+    "followup_required": {
+      "type": "boolean",
+      "title": "Follow-up Counseling Required",
+      "description": "Score indicates need for professional counseling"
+    },
+    "referral_urgent": {
+      "type": "boolean",
+      "title": "Urgent Referral to Facility",
+      "description": "Score/risk indicates immediate specialist referral needed"
+    }
+  },
+  "required": ["phq2_question1", "phq2_question2"]
+}
